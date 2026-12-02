@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnalytiCalc – Analytical Chemistry Calculators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F7F9; --ink:#12243A; --muted:#5B6B7C; --line:#D5DEE6; --panel:#FFFFFF; --accent:#1F6FEB;
+  --ph0:#E5322D; --ph3:#F28C28; --ph5:#F2D21F; --ph7:#3DAA5C; --ph10:#2B78C9; --ph14:#5B2A86;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0F1B2A; --ink:#EAF0F6; --muted:#9BABBC; --line:#26394F; --panel:#162538; --accent:#6EA8FF}
+}
+*{box-sizing:border-box;margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-behavior:smooth}
+body{font-family:'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;font-size:1.25rem;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:26px;border-radius:50%;background:linear-gradient(90deg,var(--ph0),var(--ph5),var(--ph7),var(--ph10),var(--ph14))}
+nav ul{list-style:none;padding:0;display:flex;gap:4px;flex-wrap:wrap}
+nav a{display:block;padding:8px 12px;border-radius:8px;font-weight:600;font-size:.95rem;color:var(--muted)}
+nav a:hover{color:var(--ink);background:var(--panel)}
+nav a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent);border-radius:0}
+#menuBtn{display:none;background:none;border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:820px){
+  #menuBtn{display:block}
+  nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px 16px}
+  nav.open{display:block}
+  nav ul{flex-direction:column}
+}
+main{flex:1;max-width:1100px;width:100%;margin:auto;padding:40px 20px 60px}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:14ch}
+h2{font-size:1.6rem;letter-spacing:-.02em;margin-bottom:6px}
+.lead{font-family:'Source Serif 4',Georgia,serif;font-size:1.15rem;color:var(--muted);max-width:52ch;margin-top:16px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:20px 0 50px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.probe{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.swatch{height:120px;border-radius:10px;display:flex;align-items:end;padding:14px;font-weight:800;font-size:2.4rem;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35);transition:background .15s}
+.probe p{margin-top:12px;color:var(--muted);font-size:.95rem}
+.probe label{display:block;margin:16px 0 6px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.scale{height:10px;border-radius:5px;background:linear-gradient(90deg,#E5322D,#F28C28,#F2D21F,#3DAA5C,#2B78C9,#5B2A86)}
+.tools{list-style:none;padding:0;margin-top:20px;border-top:1px solid var(--line)}
+.tools a{display:grid;grid-template-columns:14px 1fr auto;gap:16px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line)}
+.tools a:hover{background:var(--panel)}
+.dot{width:14px;height:14px;border-radius:50%}
+.tools b{font-size:1.1rem}
+.tools small{display:block;color:var(--muted);font-size:.92rem}
+.tag{font-size:.8rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.soon{background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:40px 28px;margin-top:24px;max-width:640px}
+.soon p{color:var(--muted);margin-top:8px}
+.btn{display:inline-block;margin-top:18px;background:var(--accent);color:#fff;font-weight:600;padding:10px 18px;border-radius:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:28px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;background:none;border:0;color:var(--muted);font:inherit;font-weight:600;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:0 0 16px 16px;border-top:0;padding:24px;max-width:720px}
+.formula{font-family:'Source Serif 4',Georgia,serif;font-size:1.6rem;font-style:italic}
+.hint{color:var(--muted);font-size:.95rem;margin:6px 0 16px}
+.row{display:grid;grid-template-columns:1fr 130px 110px;gap:10px;align-items:center;margin-bottom:10px}
+.row label em{color:var(--muted);font-style:normal}
+@media(max-width:560px){.row{grid-template-columns:1fr 1fr}.row label{grid-column:1/-1}}
+.row input,.row select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.clear{margin-top:6px;background:none;border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;cursor:pointer}
+.result{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.answer{font-size:1.8rem;font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+.steps{margin-top:12px;font-family:'Source Serif 4',Georgia,serif;font-size:1.05rem}
+.steps div{padding:4px 0}
+.steps small{display:block;color:var(--muted);font-family:'Bricolage Grotesque',sans-serif;margin-top:8px}
+.chip{display:inline-block;margin-top:8px;color:#fff;font-weight:600;padding:4px 14px;border-radius:99px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.row textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.row.full{grid-template-columns:1fr}
+.plot{width:100%;height:auto;margin-top:18px;max-width:640px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.grid2 div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.grid2 small{display:block;color:var(--muted)}
+.grid2 b{font-size:1.15rem}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#home"><i></i>AnalytiCalc</a>
+    <button id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main"><ul id="navList"></ul></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>AnalytiCalc · University project · Analytical Chemistry</footer>
+
+<script>
+// ===== Tool registry: add a new calculator by adding one entry + one render function =====
+const TOOLS = [
+  {id:'solutions', name:'Solutions', desc:'Molarity, dilution, percent concentration, ppm', color:'var(--ph0)', ready:true},
+  {id:'acidbase',  name:'Acids & Bases', desc:'pH, pOH, strong and weak acids and bases', color:'var(--ph3)', ready:true},
+  {id:'buffers',   name:'Buffers', desc:'Henderson–Hasselbalch and buffer preparation', color:'var(--ph5)', ready:true},
+  {id:'titration', name:'Titration', desc:'Equivalence point, titration curves, indicators', color:'var(--ph7)', ready:true},
+  {id:'beer',      name:'Spectrophotometry', desc:'Beer–Lambert law and calibration curves', color:'var(--ph10)', ready:true},
+  {id:'stats',     name:'Statistics', desc:'Mean, standard deviation, confidence interval, Q-test', color:'var(--ph14)', ready:true}
+];
+
+const $ = s => document.querySelector(s);
+const nav = $('#navList'), app = $('#app');
+
+nav.innerHTML = '<li><a href="#home" data-id="home">Home</a></li>' +
+  TOOLS.map(t => `<li><a href="#${t.id}" data-id="${t.id}">${t.name}</a></li>`).join('');
+
+$('#menuBtn').onclick = e => {
+  const o = $('#nav').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', o);
+};
+
+// pH -> indicator colour (simple universal-indicator style)
+function phColor(ph){
+  const stops=[[0,[229,50,45]],[3,[242,140,40]],[5,[242,210,31]],[7,[61,170,92]],[10,[43,120,201]],[14,[91,42,134]]];
+  for(let i=0;i<stops.length-1;i++){
+    const [a,ca]=stops[i],[b,cb]=stops[i+1];
+    if(ph<=b){const f=(ph-a)/(b-a);return `rgb(${ca.map((v,k)=>Math.round(v+(cb[k]-v)*f)).join(',')})`}
+  }
+  return 'rgb(91,42,134)';
+}
+function phLabel(ph){return ph<6.5?'Acidic':ph>7.5?'Basic':'Neutral'}
+
+// ===== Pages =====
+function renderHome(){
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>Analytical chemistry, calculated.</h1>
+      <p class="lead">Calculators for solutions, acids and bases, buffers, titration, spectrophotometry and statistics. Pick a tool, enter your values, get the answer with the steps.</p>
+      <a class="btn" href="#solutions">Start with Solutions</a>
+    </div>
+    <div class="probe">
+      <div class="swatch" id="sw"><span id="swv">pH 7.0</span></div>
+      <label for="phr">Drag to change the pH</label>
+      <input type="range" id="phr" min="0" max="14" step="0.1" value="7">
+      <div class="scale" aria-hidden="true"></div>
+      <p id="swt">Neutral: [H⁺] = 1.0 × 10⁻⁷ M</p>
+    </div>
+  </section>
+  <section>
+    <h2>Tools</h2>
+    <p style="color:var(--muted)">Six calculators, one for each area of the course.</p>
+    <ul class="tools">${TOOLS.map(t=>`
+      <li><a href="#${t.id}"><span class="dot" style="background:${t.color}"></span>
+        <span><b>${t.name}</b><small>${t.desc}</small></span><span class="tag">${t.ready?'Ready':'Soon'}</span></a></li>`).join('')}
+    </ul>
+  </section>`;
+  const r=$('#phr');
+  const upd=()=>{
+    const ph=+r.value, h=Math.pow(10,-ph);
+    $('#sw').style.background=phColor(ph);
+    $('#swv').textContent='pH '+ph.toFixed(1);
+    const exp=Math.floor(Math.log10(h)), man=(h/Math.pow(10,exp)).toFixed(1);
+    const sup=String(exp).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    $('#swt').textContent=`${phLabel(ph)}: [H⁺] = ${man} × 10${sup} M`;
+  };
+  r.oninput=upd; upd();
+}
+
+// ===== Solutions calculator =====
+// Every formula is written as: k × (product of left) = (product of right). Leave one field empty and it is solved.
+const U={mL:['mL',1],L:['L',1000],g:['g',1],mg:['mg',1e-3]};
+const CALCS={
+ molarity:{title:'Molarity',formula:'M = m / (MM × V)',hint:'Mass of solute, molar mass, volume and molarity.',left:['M','MM','V'],right:['m'],fields:{
+  M:{sym:'M',label:'Molarity',units:[['mol/L',1],['mmol/L',1e-3]]},
+  MM:{sym:'MM',label:'Molar mass',units:[['g/mol',1]]},
+  V:{sym:'V',label:'Volume of solution',units:[['L',1],['mL',1e-3]]},
+  m:{sym:'m',label:'Mass of solute',units:[['g',1],['mg',1e-3]]}}},
+ dilution:{title:'Dilution',formula:'C₁V₁ = C₂V₂',hint:'Stock solution (1) diluted to a final solution (2).',left:['C1','V1'],right:['C2','V2'],fields:{
+  C1:{sym:'C₁',label:'Stock concentration',units:[['M',1],['mM',1e-3]]},
+  V1:{sym:'V₁',label:'Stock volume',units:[['mL',1],['L',1000]]},
+  C2:{sym:'C₂',label:'Final concentration',units:[['M',1],['mM',1e-3]]},
+  V2:{sym:'V₂',label:'Final volume',units:[['mL',1],['L',1000]]}}},
+ ww:{title:'% w/w',formula:'% w/w = (g solute / g solution) × 100',hint:'Mass percent.',k:0.01,left:['p','S'],right:['x'],fields:{
+  p:{sym:'%',label:'Percent w/w',units:[['%',1]]},
+  x:{sym:'m solute',label:'Mass of solute',units:[U.g,U.mg]},
+  S:{sym:'m solution',label:'Mass of solution',units:[U.g,U.mg]}}},
+ wv:{title:'% w/v',formula:'% w/v = (g solute / mL solution) × 100',hint:'Grams of solute per 100 mL of solution.',k:0.01,left:['p','S'],right:['x'],fields:{
+  p:{sym:'%',label:'Percent w/v',units:[['%',1]]},
+  x:{sym:'m solute',label:'Mass of solute',units:[U.g,U.mg]},
+  S:{sym:'V solution',label:'Volume of solution',units:[U.mL,U.L]}}},
+ vv:{title:'% v/v',formula:'% v/v = (mL solute / mL solution) × 100',hint:'Volume percent.',k:0.01,left:['p','S'],right:['x'],fields:{
+  p:{sym:'%',label:'Percent v/v',units:[['%',1]]},
+  x:{sym:'V solute',label:'Volume of solute',units:[U.mL,U.L]},
+  S:{sym:'V solution',label:'Volume of solution',units:[U.mL,U.L]}}},
+ ppm:{title:'ppm',formula:'ppm = mg solute / L solution',hint:'For dilute aqueous solutions, 1 ppm = 1 mg/L.',left:['c','V'],right:['m'],fields:{
+  c:{sym:'ppm',label:'Concentration',units:[['ppm (mg/L)',1],['ppb (µg/L)',1e-3]]},
+  V:{sym:'V',label:'Volume of solution',units:[U.L,U.mL]},
+  m:{sym:'m',label:'Mass of solute',units:[['mg',1],['µg',1e-3],['g',1000]]}}},
+ ppmM:{title:'ppm ↔ M',formula:'ppm = M × MM × 1000',hint:'Convert between molarity and ppm (mg/L).',k:1,left:['M','MM'],right:['c'],kk:1000,fields:{
+  M:{sym:'M',label:'Molarity',units:[['mol/L',1],['mmol/L',1e-3]]},
+  MM:{sym:'MM',label:'Molar mass',units:[['g/mol',1]]},
+  c:{sym:'ppm',label:'Concentration',units:[['ppm (mg/L)',1]]}}}
+};
+// ppmM: M × MM × 1000 = ppm  → written with k on the left side
+CALCS.ppmM.k=1000;
+
+function fmt(n){if(!isFinite(n))return '—';const a=Math.abs(n);if(a!==0&&(a<1e-3||a>=1e7))return n.toExponential(3).replace('e+','e');return String(parseFloat(n.toPrecision(4)))}
+
+function renderSolutions(t){
+  const keys=Object.keys(CALCS);let cur=keys[0];
+  app.innerHTML=`<h1 style="font-size:clamp(1.8rem,5vw,3rem)">${t.name}</h1>
+  <p class="lead">${t.desc}. Fill in every field except the one you want to find.</p>
+  <div class="tabs" role="tablist" id="tabs">${keys.map(k=>`<button role="tab" data-k="${k}">${CALCS[k].title}</button>`).join('')}</div>
+  <div class="calc" id="calc"></div>`;
+  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}};
+  function draw(){
+    const c=CALCS[cur];
+    document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===cur));
+    $('#calc').innerHTML=`<p class="formula">${c.formula}</p><p class="hint">${c.hint}</p>`+
+      Object.entries(c.fields).map(([k,f])=>`<div class="row"><label for="f_${k}">${f.label} <em>(${f.sym})</em></label>
+      <input id="f_${k}" inputmode="decimal" placeholder="?" autocomplete="off">
+      <select id="u_${k}" aria-label="${f.label} unit">${f.units.map((u,i)=>`<option value="${i}">${u[0]}</option>`).join('')}</select></div>`).join('')+
+      `<button class="clear" id="clr">Clear</button><div class="result" id="res" aria-live="polite"></div>`;
+    $('#calc').oninput=solve;$('#calc').onchange=solve;
+    $('#clr').onclick=()=>{document.querySelectorAll('#calc input').forEach(i=>i.value='');solve()};
+    solve();
+  }
+  function solve(){
+    const c=CALCS[cur],res=$('#res'),vals={},empty=[],k=c.k||1;
+    for(const key in c.fields){
+      const raw=$('#f_'+key).value.trim().replace(',','.');
+      if(raw===''){empty.push(key);continue}
+      const v=Number(raw);
+      if(!(v>0)){res.innerHTML='<p class="hint">Enter positive numbers only.</p>';return}
+      vals[key]={shown:v,base:v*c.fields[key].units[+$('#u_'+key).value][1]};
+    }
+    if(empty.length!==1){res.innerHTML=`<p class="hint">${empty.length===0?'Clear one field so I know what to calculate.':'Fill in '+(empty.length-1)+' more field'+(empty.length>2?'s':'')+'.'}</p>`;return}
+    const x=empty[0],L=c.left,R=c.right,onLeft=L.includes(x);
+    const prod=a=>a.reduce((p,s)=>p*vals[s].base,1);
+    const others=onLeft?L.filter(s=>s!==x):R.filter(s=>s!==x);
+    const base=onLeft?prod(R)/(k*prod(others)):k*prod(L)/prod(others);
+    const u=c.fields[x].units[+$('#u_'+x).value];
+    const S=s=>c.fields[s].sym,N=s=>fmt(vals[s].base),kt=k!==1?fmt(k)+' × ':'';
+    const alg=onLeft?`${S(x)} = ${R.map(S).join(' × ')} / (${kt}${others.map(S).join(' × ')})`:`${S(x)} = ${kt}${L.map(S).join(' × ')} / ${others.map(S).join(' × ')}`;
+    const num=onLeft?`${S(x)} = ${R.map(N).join(' × ')} / (${kt}${others.map(N).join(' × ')})`:`${S(x)} = ${kt}${L.map(N).join(' × ')} / ${others.map(N).join(' × ')}`;
+    const baseUnits=Object.keys(c.fields).filter(s=>s!==x).map(s=>c.fields[s].units.find(q=>q[1]===1)[0]).join(', ');
+    res.innerHTML=`<div class="answer">${S(x)} = ${fmt(base/u[1])} ${u[0]}</div>
+    <div class="steps"><div>1. Rearrange: ${alg}</div><div>2. Substitute: ${num}</div><div>3. Result: ${fmt(base)} ${c.fields[x].units.find(q=>q[1]===1)[0]}${u[1]!==1?' = '+fmt(base/u[1])+' '+u[0]:''}</div>
+    <small>Step 2 uses the base units: ${baseUnits}.</small></div>`;
+  }
+  draw();
+}
+// ===== Acids & Bases =====
+const KW=1e-14;
+function fsci(n){
+  if(!isFinite(n))return '—';if(n===0)return '0';
+  const a=Math.abs(n);if(a>=1e-3&&a<1e4)return String(parseFloat(n.toPrecision(4)));
+  let e=Math.floor(Math.log10(a)),m=n/Math.pow(10,e);
+  if(Math.abs(+m.toFixed(3))>=10){m/=10;e++}
+  const sup=String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  return m.toFixed(3)+' × 10'+sup;
+}
+function renderAcidBase(t){
+  const TABS={conv:'pH / pOH',strong:'Strong acid or base',weak:'Weak acid or base'};
+  let cur='conv';
+  app.innerHTML=`<h1 style="font-size:clamp(1.8rem,5vw,3rem)">${t.name}</h1>
+  <p class="lead">${t.desc}. All values are at 25 °C, where Kw = 1.0 × 10⁻¹⁴.</p>
+  <div class="tabs" role="tablist" id="tabs">${Object.keys(TABS).map(k=>`<button role="tab" data-k="${k}">${TABS[k]}</button>`).join('')}</div>
+  <div class="calc" id="calc"></div>`;
+  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}};
+  const val=id=>{const r=$('#'+id).value.trim().replace(',','.');return r===''?null:Number(r)};
+  const row=(id,label,extra='')=>`<div class="row"><label for="${id}">${label}</label><input id="${id}" inputmode="decimal" placeholder="?" autocomplete="off">${extra||'<span></span>'}</div>`;
+  const sel=(id,opts)=>`<select id="${id}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+  const hint=m=>{$('#res').innerHTML=`<p class="hint">${m}</p>`};
+  const out=(ph,answer,steps)=>`<div class="answer">${answer}</div>
+    <div class="chip" style="background:${phColor(Math.min(14,Math.max(0,ph)))}">pH ${ph.toFixed(2)} · ${phLabel(ph)}</div>
+    <div class="steps">${steps.map((x,i)=>`<div>${i+1}. ${x}</div>`).join('')}</div>`;
+
+  function draw(){
+    document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===cur));
+    let h='';
+    if(cur==='conv') h=`<p class="formula">pH = −log[H⁺]  ·  pH + pOH = 14</p>
+      <p class="hint">Fill in only one field and I will find the other three. You can type 1.8e-5 for 1.8 × 10⁻⁵.</p>`+
+      row('a_ph','pH')+row('a_poh','pOH')+row('a_h','[H⁺] (mol/L)')+row('a_oh','[OH⁻] (mol/L)');
+    if(cur==='strong') h=`<p class="formula">[H⁺] = n × C</p>
+      <p class="hint">Strong acids and bases dissociate completely. Example: 0.01 M HCl gives pH 2.00.</p>`+
+      row('s_type','Type',sel('s_type',[['acid','Strong acid'],['base','Strong base']]))+
+      row('s_c','Concentration (C)',sel('s_u',[['1','mol/L'],['0.001','mmol/L']]))+
+      row('s_n','H⁺ or OH⁻ released per formula unit (n)')+
+      `<p class="hint">Leave n empty for 1. Use 2 for Ca(OH)₂ and similar.</p>`;
+    if(cur==='weak') h=`<p class="formula">K = x² / (C − x)</p>
+      <p class="hint">Solved exactly with the quadratic formula. Example: 0.10 M acetic acid, Ka = 1.8e-5 gives pH about 2.88.</p>`+
+      row('w_type','Type',sel('w_type',[['acid','Weak acid'],['base','Weak base']]))+
+      row('w_c','Initial concentration (C)',sel('w_u',[['1','mol/L'],['0.001','mmol/L']]))+
+      row('w_k','Dissociation constant',sel('w_kind',[['K','Ka or Kb'],['pK','pKa or pKb']]));
+    $('#calc').innerHTML=h+`<button class="clear" id="clr">Clear</button><div class="result" id="res" aria-live="polite"></div>`;
+    $('#calc').oninput=solve;$('#calc').onchange=solve;
+    $('#clr').onclick=()=>{document.querySelectorAll('#calc input').forEach(i=>i.value='');solve()};
+    solve();
+  }
+
+  function solve(){
+    const res=$('#res');
+    if(cur==='conv'){
+      const f={ph:val('a_ph'),poh:val('a_poh'),h:val('a_h'),oh:val('a_oh')};
+      const filled=Object.keys(f).filter(k=>f[k]!==null);
+      if(filled.length===0)return hint('Fill in one field.');
+      if(filled.length>1)return hint('Fill in only one field and clear the others.');
+      const k=filled[0],v=f[k];
+      if(isNaN(v))return hint('Enter a valid number.');
+      if((k==='h'||k==='oh')&&!(v>0))return hint('Concentration must be greater than zero.');
+      let ph;const st=[];
+      if(k==='ph'){ph=v;st.push(`Given pH = ${v}`)}
+      else if(k==='poh'){ph=14-v;st.push(`pH = 14 − pOH = 14 − ${v} = ${ph.toFixed(2)}`)}
+      else if(k==='h'){ph=-Math.log10(v);st.push(`pH = −log[H⁺] = −log(${fsci(v)}) = ${ph.toFixed(2)}`)}
+      else{const q=-Math.log10(v);ph=14-q;st.push(`pOH = −log[OH⁻] = −log(${fsci(v)}) = ${q.toFixed(2)}`,`pH = 14 − pOH = ${ph.toFixed(2)}`)}
+      const poh=14-ph;
+      st.push(`pOH = 14 − pH = ${poh.toFixed(2)}`,`[H⁺] = 10^(−pH) = ${fsci(Math.pow(10,-ph))} M`,`[OH⁻] = 10^(−pOH) = ${fsci(Math.pow(10,-poh))} M`);
+      res.innerHTML=out(ph,`pH = ${ph.toFixed(2)}  ·  pOH = ${poh.toFixed(2)}`,st);
+    }
+    if(cur==='strong'){
+      const acid=$('#s_type').value==='acid',C=val('s_c'),n=val('s_n')===null?1:val('s_n'),fac=+$('#s_u').value;
+      if(C===null)return hint('Enter the concentration.');
+      if(!(C>0)||!(n>0))return hint('Enter positive numbers only.');
+      const ion=acid?'H⁺':'OH⁻',c=C*fac*n;
+      let x=c;const st=[`A strong ${acid?'acid':'base'} dissociates completely: [${ion}] = n × C = ${n} × ${fsci(C*fac)} = ${fsci(c)} M`];
+      if(c<1e-6){x=(c+Math.sqrt(c*c+4*KW))/2;st.push(`The concentration is very low, so water's own ions matter: [${ion}] = (c + √(c² + 4Kw)) / 2 = ${fsci(x)} M`)}
+      let ph;
+      if(acid){ph=-Math.log10(x);st.push(`pH = −log[H⁺] = −log(${fsci(x)}) = ${ph.toFixed(2)}`)}
+      else{const q=-Math.log10(x);ph=14-q;st.push(`pOH = −log[OH⁻] = ${q.toFixed(2)}`,`pH = 14 − pOH = ${ph.toFixed(2)}`)}
+      res.innerHTML=out(ph,`pH = ${ph.toFixed(2)}`,st);
+    }
+    if(cur==='weak'){
+      const acid=$('#w_type').value==='acid',C0=val('w_c'),kv=val('w_k'),fac=+$('#w_u').value,pk=$('#w_kind').value==='pK';
+      if(C0===null||kv===null)return hint('Fill in the concentration and the constant.');
+      if(isNaN(kv)||!(C0>0))return hint('Enter valid numbers. The concentration must be positive.');
+      const C=C0*fac,K=pk?Math.pow(10,-kv):kv,kn=acid?'Ka':'Kb',ion=acid?'H⁺':'OH⁻';
+      if(!(K>0))return hint('The constant must be greater than zero.');
+      const x=(-K+Math.sqrt(K*K+4*K*C))/2,pct=x/C*100,approx=Math.sqrt(K*C);
+      const st=[`${acid?'HA ⇌ H⁺ + A⁻':'B + H₂O ⇌ BH⁺ + OH⁻'}, so ${kn} = x² / (C − x), where x = [${ion}]`,
+        `${kn} = ${fsci(K)}${pk?' (from pK = '+kv+')':''}, C = ${fsci(C)} M`,
+        `Solve x² + ${kn}·x − ${kn}·C = 0: x = (−${kn} + √(${kn}² + 4·${kn}·C)) / 2 = ${fsci(x)} M`];
+      let ph;
+      if(acid){ph=-Math.log10(x);st.push(`pH = −log[H⁺] = ${ph.toFixed(2)}`)}
+      else{const q=-Math.log10(x);ph=14-q;st.push(`pOH = −log[OH⁻] = ${q.toFixed(2)}`,`pH = 14 − pOH = ${ph.toFixed(2)}`)}
+      st.push(`Percent ionization = x / C × 100 = ${pct<0.01?fsci(pct):pct.toFixed(2)} %`,
+        `Shortcut check: x ≈ √(${kn}·C) = ${fsci(approx)} M. This is only valid when ionization is below 5%, and here it ${pct<5?'is':'is not'}.`);
+      res.innerHTML=out(ph,`pH = ${ph.toFixed(2)}  ·  ${pct<0.01?fsci(pct):pct.toFixed(2)} % ionized`,st);
+    }
+  }
+  draw();
+}
+// ===== Buffers =====
+function renderBuffers(t){
+  const TABS={hh:'Buffer pH',prep:'Prepare a buffer',add:'Add acid or base'};
+  let cur='hh';
+  app.innerHTML=`<h1 style="font-size:clamp(1.8rem,5vw,3rem)">${t.name}</h1>
+  <p class="lead">${t.desc}. For a base buffer such as NH₃/NH₄⁺, use the pKa of the conjugate acid (NH₄⁺ = 9.25).</p>
+  <div class="tabs" role="tablist" id="tabs">${Object.keys(TABS).map(k=>`<button role="tab" data-k="${k}">${TABS[k]}</button>`).join('')}</div>
+  <div class="calc" id="calc"></div>`;
+  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}};
+  const val=id=>{const r=$('#'+id).value.trim().replace(',','.');return r===''?null:Number(r)};
+  const row=(id,label,extra='')=>`<div class="row"><label for="${id}">${label}</label><input id="${id}" inputmode="decimal" placeholder="?" autocomplete="off">${extra||'<span></span>'}</div>`;
+  const sel=(id,opts)=>`<select id="${id}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+  const hint=m=>{$('#res').innerHTML=`<p class="hint">${m}</p>`};
+  const out=(ph,answer,steps)=>`<div class="answer">${answer}</div>
+    <div class="chip" style="background:${phColor(Math.min(14,Math.max(0,ph)))}">pH ${ph.toFixed(2)} · ${phLabel(ph)}</div>
+    <div class="steps">${steps.map((x,i)=>`<div>${i+1}. ${x}</div>`).join('')}</div>`;
+  const pka=()=>{const v=val('b_k');if(v===null)return null;if(isNaN(v))return NaN;return $('#b_kind').value==='pK'?v:(v>0?-Math.log10(v):NaN)};
+  const kRow=row('b_k','Acid constant of HA',sel('b_kind',[['pK','pKa'],['K','Ka']]));
+
+  function draw(){
+    document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===cur));
+    let h='';
+    if(cur==='hh') h=`<p class="formula">pH = pKa + log([A⁻] / [HA])</p>
+      <p class="hint">Use the same unit for both (mol/L or mol). Example: 0.10 M acetic acid with 0.10 M acetate, pKa 4.76, gives pH 4.76.</p>`+
+      kRow+row('b_h','Weak acid [HA]')+row('b_a','Conjugate base [A⁻]');
+    if(cur==='prep') h=`<p class="formula">[A⁻] / [HA] = 10^(pH − pKa)</p>
+      <p class="hint">Find how much acid and base to mix for a target pH. Molar masses are optional and give the grams to weigh.</p>`+
+      row('b_ph','Target pH')+kRow+row('b_c','Total buffer concentration ([HA] + [A⁻]), mol/L')+
+      row('b_v','Final volume',sel('b_vu',[['0.001','mL'],['1','L']]))+
+      row('b_m1','Molar mass of HA (g/mol), optional')+row('b_m2','Molar mass of the A⁻ salt (g/mol), optional');
+    if(cur==='add') h=`<p class="formula">New pH = pKa + log((A⁻ ∓ n) / (HA ± n))</p>
+      <p class="hint">Work in millimoles: mmol = mol/L × mL. Strong acid turns A⁻ into HA. Strong base turns HA into A⁻.</p>`+
+      kRow+row('b_h','Weak acid HA in the buffer (mmol)')+row('b_a','Conjugate base A⁻ in the buffer (mmol)')+
+      row('b_t','Added',sel('b_type',[['acid','Strong acid (e.g. HCl)'],['base','Strong base (e.g. NaOH)']]))+
+      row('b_n','Amount added (mmol)')+row('b_vt','Total volume (mL), only if the buffer is overwhelmed');
+    $('#calc').innerHTML=h+`<button class="clear" id="clr">Clear</button><div class="result" id="res" aria-live="polite"></div>`;
+    $('#calc').oninput=solve;$('#calc').onchange=solve;
+    $('#clr').onclick=()=>{document.querySelectorAll('#calc input').forEach(i=>i.value='');solve()};
+    solve();
+  }
+
+  function solve(){
+    const res=$('#res'),pk=pka();
+    if(cur==='hh'){
+      const a=val('b_a'),h=val('b_h');
+      if(pk===null||a===null||h===null)return hint('Fill in all three fields.');
+      if(isNaN(pk)||!(a>0)||!(h>0))return hint('Enter valid positive numbers.');
+      const r=a/h,lg=Math.log10(r),ph=pk+lg;
+      res.innerHTML=out(ph,`pH = ${ph.toFixed(2)}`,[
+        `pH = pKa + log([A⁻] / [HA]) = ${pk.toFixed(2)} + log(${fsci(a)} / ${fsci(h)})`,
+        `log(${fsci(r)}) = ${lg.toFixed(2)}, so pH = ${pk.toFixed(2)} + ${lg.toFixed(2)} = ${ph.toFixed(2)}`,
+        r>=0.1&&r<=10?'The ratio is between 0.1 and 10, so this is a good buffer (pH within pKa ± 1).':'The ratio is outside 0.1 to 10, so the buffering capacity is poor.']);
+    }
+    if(cur==='prep'){
+      const ph=val('b_ph'),C=val('b_c'),v=val('b_v'),m1=val('b_m1'),m2=val('b_m2');
+      if(ph===null||pk===null||C===null||v===null)return hint('Fill in the target pH, the constant, the concentration and the volume.');
+      if(isNaN(ph)||isNaN(pk)||!(C>0)||!(v>0)||isNaN(m1)||isNaN(m2))return hint('Enter valid numbers. Concentration and volume must be positive.');
+      const V=v*+$('#b_vu').value,R=Math.pow(10,ph-pk),HA=C/(1+R),A=C-HA,nHA=HA*V,nA=A*V;
+      const st=[`[A⁻] / [HA] = 10^(pH − pKa) = 10^(${ph} − ${pk.toFixed(2)}) = ${fsci(R)}`,
+        `[HA] + [A⁻] = ${fsci(C)} M, so [HA] = C / (1 + ratio) = ${fsci(HA)} M`,
+        `[A⁻] = C − [HA] = ${fsci(A)} M`,
+        `Moles in ${fsci(V*1000)} mL: HA = ${fsci(nHA)} mol, A⁻ = ${fsci(nA)} mol`];
+      if(m1) st.push(`Mass of HA = ${fsci(nHA)} × ${m1} = ${fsci(nHA*m1)} g`);
+      if(m2) st.push(`Mass of A⁻ salt = ${fsci(nA)} × ${m2} = ${fsci(nA*m2)} g`);
+      if(Math.abs(ph-pk)>1) st.push('The target pH is more than 1 unit from pKa. Pick an acid whose pKa is closer for a better buffer.');
+      st.push('Dissolve both in less than the final volume, check the pH with a meter, then dilute to the mark.');
+      res.innerHTML=out(ph,`[HA] = ${fsci(HA)} M  ·  [A⁻] = ${fsci(A)} M`,st);
+    }
+    if(cur==='add'){
+      const h0=val('b_h'),a0=val('b_a'),n=val('b_n'),vt=val('b_vt'),acid=$('#b_type').value==='acid';
+      if(pk===null||h0===null||a0===null||n===null)return hint('Fill in the constant, both buffer amounts and the amount added.');
+      if(isNaN(pk)||!(h0>0)||!(a0>0)||!(n>0))return hint('Enter valid positive numbers.');
+      const ph0=pk+Math.log10(a0/h0);
+      const st=[`Before: pH = pKa + log(${fsci(a0)} / ${fsci(h0)}) = ${ph0.toFixed(2)}`];
+      const A1=acid?a0-n:a0+n,H1=acid?h0+n:h0-n,lim=acid?a0:h0;
+      if(A1<=0||H1<=0){
+        const ex=n-lim;
+        st.push(`Adding ${fsci(n)} mmol of strong ${acid?'acid':'base'} uses up all of the ${acid?'A⁻':'HA'} (${fsci(lim)} mmol). The buffer is overwhelmed.`);
+        if(vt&&vt>0&&!isNaN(vt)){
+          const c=ex/vt,ph=acid?-Math.log10(c):14+Math.log10(c);
+          st.push(`Excess strong ${acid?'acid':'base'} = ${fsci(ex)} mmol in ${fsci(vt)} mL, so [${acid?'H⁺':'OH⁻'}] = ${fsci(c)} M (approximate, ignoring the weak acid).`,`pH ≈ ${ph.toFixed(2)}`);
+          return res.innerHTML=out(ph,`Buffer exhausted: pH ≈ ${ph.toFixed(2)}`,st);
+        }
+        st.push('Enter the total volume to estimate the pH from the leftover strong '+(acid?'acid.':'base.'));
+        return res.innerHTML=`<div class="answer">Buffer capacity exceeded</div><div class="steps">${st.map((x,i)=>`<div>${i+1}. ${x}</div>`).join('')}</div>`;
+      }
+      const ph=pk+Math.log10(A1/H1);
+      st.push(`After: ${acid?`A⁻ = ${fsci(a0)} − ${fsci(n)} = ${fsci(A1)} mmol, HA = ${fsci(h0)} + ${fsci(n)} = ${fsci(H1)} mmol`:`A⁻ = ${fsci(a0)} + ${fsci(n)} = ${fsci(A1)} mmol, HA = ${fsci(h0)} − ${fsci(n)} = ${fsci(H1)} mmol`}`,
+        `New pH = ${pk.toFixed(2)} + log(${fsci(A1)} / ${fsci(H1)}) = ${ph.toFixed(2)}`,
+        `Change in pH = ${(ph-ph0>=0?'+':'')}${(ph-ph0).toFixed(2)}`);
+      res.innerHTML=out(ph,`pH ${ph0.toFixed(2)} → ${ph.toFixed(2)}`,st);
+    }
+  }
+  draw();
+}
+// ===== Shared helpers: tabs page, generic calculator, plot =====
+const gv=id=>{const r=$('#'+id).value.trim().replace(',','.');return r===''?null:Number(r)};
+function tabsPage(t,lead,tabs){
+  let cur=Object.keys(tabs)[0];
+  app.innerHTML=`<h1 style="font-size:clamp(1.8rem,5vw,3rem)">${t.name}</h1><p class="lead">${lead}</p>
+  <div class="tabs" role="tablist" id="tabs">${Object.keys(tabs).map(k=>`<button role="tab" data-k="${k}">${tabs[k][0]}</button>`).join('')}</div><div class="calc" id="calc"></div>`;
+  const draw=()=>{document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===cur));tabs[cur][1]($('#calc'))};
+  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}};
+  draw();
+}
+function mountCalc(el,c){
+  el.innerHTML=`<p class="formula">${c.formula}</p><p class="hint">${c.hint}</p>`+Object.entries(c.fields).map(([k,f])=>`<div class="row"><label for="m_${k}">${f.label} <em>(${f.sym})</em></label>
+    <input id="m_${k}" inputmode="decimal" placeholder="?" autocomplete="off" value="${f.def||''}"><select id="mu_${k}" aria-label="${f.label} unit">${f.units.map((u,i)=>`<option value="${i}">${u[0]}</option>`).join('')}</select></div>`).join('')+
+    `<button class="clear" id="m_clr">Clear</button><div class="result" id="m_res" aria-live="polite"></div>`;
+  el.oninput=solve;el.onchange=solve;
+  $('#m_clr').onclick=()=>{el.querySelectorAll('input').forEach(i=>i.value='');solve()};
+  function solve(){
+    const res=$('#m_res'),vals={},empty=[],k=c.k||1;
+    for(const key in c.fields){
+      const v0=gv('m_'+key);if(v0===null){empty.push(key);continue}
+      if(!(v0>0)){res.innerHTML='<p class="hint">Enter positive numbers only.</p>';return}
+      vals[key]={base:v0*c.fields[key].units[+$('#mu_'+key).value][1]};
+    }
+    if(empty.length!==1){res.innerHTML=`<p class="hint">${empty.length===0?'Clear one field so I know what to calculate.':'Fill in '+(empty.length-1)+' more field'+(empty.length>2?'s':'')+'.'}</p>`;return}
+    const x=empty[0],L=c.left,R=c.right,onLeft=L.includes(x),prod=a=>a.reduce((p,q)=>p*vals[q].base,1);
+    const others=onLeft?L.filter(q=>q!==x):R.filter(q=>q!==x);
+    const base=onLeft?prod(R)/(k*prod(others)):k*prod(L)/prod(others);
+    const u=c.fields[x].units[+$('#mu_'+x).value],S=q=>c.fields[q].sym,N=q=>fmt(vals[q].base),kt=k!==1?fmt(k)+' × ':'';
+    const alg=onLeft?`${S(x)} = ${R.map(S).join(' × ')} / (${kt}${others.map(S).join(' × ')})`:`${S(x)} = ${kt}${L.map(S).join(' × ')} / ${others.map(S).join(' × ')}`;
+    const num=onLeft?`${S(x)} = ${R.map(N).join(' × ')} / (${kt}${others.map(N).join(' × ')})`:`${S(x)} = ${kt}${L.map(N).join(' × ')} / ${others.map(N).join(' × ')}`;
+    const bu=c.fields[x].units.find(q=>q[1]===1)[0];
+    res.innerHTML=`<div class="answer">${S(x)} = ${fmt(base/u[1])} ${u[0]}</div><div class="steps"><div>1. Rearrange: ${alg}</div><div>2. Substitute: ${num}</div><div>3. Result: ${fmt(base)} ${bu}${u[1]!==1?' = '+fmt(base/u[1])+' '+u[0]:''}</div></div>`;
+  }
+  solve();
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r/5))),f=(r/5)/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
+function plot(o){
+  const W=640,H=380,L=58,R=16,T=16,B=50,sx=x=>(L+(x-o.xmin)/(o.xmax-o.xmin)*(W-L-R)).toFixed(1),sy=y=>(H-B-(y-o.ymin)/(o.ymax-o.ymin)*(H-T-B)).toFixed(1);
+  const xs=niceStep(o.xmax-o.xmin),ys=niceStep(o.ymax-o.ymin);let g='';
+  for(let x=Math.ceil(o.xmin/xs)*xs;x<=o.xmax+1e-9;x+=xs)g+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${sx(x)}" y="${H-B+18}" text-anchor="middle">${+x.toPrecision(4)}</text>`;
+  for(let y=Math.ceil(o.ymin/ys)*ys;y<=o.ymax+1e-9;y+=ys)g+=`<line y1="${sy(y)}" y2="${sy(y)}" x1="${L}" x2="${W-R}" stroke="var(--line)"/><text y="${+sy(y)+4}" x="${L-8}" text-anchor="end">${+y.toPrecision(4)}</text>`;
+  const path=(pts,extra)=>`<path d="${pts.map((q,i)=>(i?'L':'M')+sx(q[0])+' '+sy(q[1])).join('')}" fill="none" ${extra}/>`;
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}" style="font:12px 'Bricolage Grotesque',sans-serif;fill:var(--muted)">${g}
+  <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="none" stroke="var(--muted)"/>
+  ${(o.vlines||[]).map(x=>`<line x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${H-B}" stroke="var(--ph0)" stroke-dasharray="5 4"/>`).join('')}
+  ${o.fit?path(o.fit,'stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 4"'):''}
+  ${o.line?path(o.line,'stroke="var(--accent)" stroke-width="2.5"'):''}
+  ${(o.dots||[]).map(q=>`<circle cx="${sx(q[0])}" cy="${sy(q[1])}" r="4.5" fill="var(--accent)"/>`).join('')}
+  <text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>
+  <text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text></svg>`;
+}
+const parseNums=str=>str.split(/[\s,;]+/).filter(Boolean).map(Number);
+
+// ===== Titration =====
+const TITR_EQ={formula:'Cₐ × Vₐ × r = C_b × V_b',hint:'Analyte (a) and titrant (b). r = moles of titrant per mole of analyte, e.g. 2 for H₂SO₄ + 2 NaOH.',left:['Ca','Va','r'],right:['Cb','Vb'],fields:{
+  Ca:{sym:'Cₐ',label:'Analyte concentration',units:[['mol/L',1],['mmol/L',1e-3]]},
+  Va:{sym:'Vₐ',label:'Analyte volume',units:[['mL',1],['L',1000]]},
+  r:{sym:'r',label:'Mole ratio (titrant : analyte)',units:[['mol/mol',1]],def:'1'},
+  Cb:{sym:'C_b',label:'Titrant concentration',units:[['mol/L',1],['mmol/L',1e-3]]},
+  Vb:{sym:'V_b',label:'Titrant volume at equivalence',units:[['mL',1],['L',1000]]}}};
+const INDICATORS=[['Methyl orange',3.1,4.4],['Methyl red',4.4,6.2],['Bromothymol blue',6.0,7.6],['Phenol red',6.8,8.4],['Phenolphthalein',8.2,10.0],['Thymolphthalein',9.4,10.6]];
+function titrCurve(el){
+  const row=(id,l,x='')=>`<div class="row"><label for="${id}">${l}</label><input id="${id}" inputmode="decimal" placeholder="?" autocomplete="off">${x||'<span></span>'}</div>`;
+  el.innerHTML=`<p class="formula">pH vs volume of titrant</p><p class="hint">The titrant is a strong base for acids and a strong acid for bases. Example: 25 mL of 0.10 M acetic acid (pKa 4.76) with 0.10 M NaOH.</p>
+  <div class="row"><label for="t_type">Analyte</label><select id="t_type"><option value="sa">Strong acid</option><option value="wa" selected>Weak acid</option><option value="sb">Strong base</option><option value="wb">Weak base</option></select><span></span></div>`+
+  row('t_ca','Analyte concentration (mol/L)')+row('t_va','Analyte volume (mL)')+row('t_cb','Titrant concentration (mol/L)')+row('t_pk','pKa (weak acid) or pKb (weak base)')+
+  `<button class="clear" id="clr">Clear</button><div class="result" id="res" aria-live="polite"></div>`;
+  el.oninput=solve;el.onchange=solve;$('#clr').onclick=()=>{el.querySelectorAll('input').forEach(i=>i.value='');solve()};
+  function solve(){
+    const res=$('#res'),type=$('#t_type').value,weak=type[0]==='w',isAcid=type[1]==='a',Ca=gv('t_ca'),Va=gv('t_va'),Cb=gv('t_cb'),pk=gv('t_pk');
+    if(Ca===null||Va===null||Cb===null||(weak&&pk===null)){res.innerHTML=`<p class="hint">Fill in all fields${weak?'':' (pKa/pKb is not needed for strong analytes)'}.</p>`;return}
+    if(!(Ca>0&&Va>0&&Cb>0)||(weak&&isNaN(pk))){res.innerHTML='<p class="hint">Enter valid positive numbers.</p>';return}
+    const K=weak?Math.pow(10,-pk):1e12;
+    const acidPH=V=>{const Vt=Va+V,ca=Ca*Va/Vt,cb=Cb*V/Vt;let lo=-2,hi=16;for(let i=0;i<80;i++){const m=(lo+hi)/2,h=Math.pow(10,-m);(cb+h-KW/h-ca*K/(K+h)>0)?lo=m:hi=m}return(lo+hi)/2};
+    const pH=V=>isAcid?acidPH(V):14-acidPH(V);
+    const Veq=Ca*Va/Cb,pts=[];for(let i=0;i<=240;i++){const V=2*Veq*i/240;pts.push([V,pH(V)])}
+    const p0=pH(0),ph2=pH(Veq/2),pe=pH(Veq),ref=isAcid?pe:14-pe;
+    let ind=INDICATORS[0];INDICATORS.forEach(q=>{if(Math.abs((q[1]+q[2])/2-pe)<Math.abs((ind[1]+ind[2])/2-pe))ind=q});
+    res.innerHTML=`<div class="answer">V_eq = ${fmt(Veq)} mL  ·  pH at equivalence = ${pe.toFixed(2)}</div>`+
+    plot({pts,line:pts,vlines:[Veq],xmin:0,xmax:2*Veq,ymin:0,ymax:14,xl:'Volume of titrant (mL)',yl:'pH',label:'Titration curve'})+
+    `<div class="grid2"><div><small>Start</small><b>pH ${p0.toFixed(2)}</b></div><div><small>Half-equivalence</small><b>pH ${ph2.toFixed(2)}</b></div><div><small>Equivalence</small><b>pH ${pe.toFixed(2)}</b></div></div>
+    <div class="steps"><div>1. V_eq = Cₐ × Vₐ / C_b = ${fmt(Ca)} × ${fmt(Va)} / ${fmt(Cb)} = ${fmt(Veq)} mL</div>
+    ${weak?`<div>2. At half-equivalence, pH = ${isAcid?'pKa':'14 − pKb'} = ${(isAcid?pk:14-pk).toFixed(2)}, which matches the curve.</div>`:''}
+    <div>${weak?3:2}. The equivalence pH is ${pe<6.9?'below 7 (the salt of a weak base hydrolyzes)':pe>7.1?'above 7 (the salt of a weak acid hydrolyzes)':'about 7 (strong with strong)'}.</div>
+    <div>${weak?4:3}. Best indicator: ${ind[0]} (colour change at pH ${ind[1]} to ${ind[2]}).</div></div>`;
+  }
+  solve();
+}
+const renderTitration=t=>tabsPage(t,t.desc+'.',{eq:['Equivalence point',el=>mountCalc(el,TITR_EQ)],curve:['Titration curve',titrCurve]});
+
+// ===== Spectrophotometry =====
+const BEER={formula:'A = ε × b × c',hint:'Example: ε = 12000 L/(mol·cm), b = 1 cm and c = 5 × 10⁻⁵ M give A = 0.600.',left:['e','b','c'],right:['A'],fields:{
+  e:{sym:'ε',label:'Molar absorptivity',units:[['L/(mol·cm)',1]]},
+  b:{sym:'b',label:'Path length',units:[['cm',1],['mm',0.1]],def:'1'},
+  c:{sym:'c',label:'Concentration',units:[['mol/L',1],['mmol/L',1e-3],['µmol/L',1e-6]]},
+  A:{sym:'A',label:'Absorbance',units:[['(no unit)',1]]}}};
+function absT(el){
+  el.innerHTML=`<p class="formula">A = −log T = 2 − log(%T)</p><p class="hint">Fill in one field.</p>
+  <div class="row"><label for="x_a">Absorbance (A)</label><input id="x_a" inputmode="decimal" placeholder="?"><span></span></div>
+  <div class="row"><label for="x_t">Transmittance (%T)</label><input id="x_t" inputmode="decimal" placeholder="?"><span></span></div><div class="result" id="res" aria-live="polite"></div>`;
+  el.oninput=()=>{
+    const a=gv('x_a'),T=gv('x_t'),res=$('#res');
+    if((a===null)===(T===null)){res.innerHTML='<p class="hint">Fill in exactly one field.</p>';return}
+    if(a!==null){if(isNaN(a)||a<0){res.innerHTML='<p class="hint">Absorbance must be zero or more.</p>';return}const t=Math.pow(10,2-a);res.innerHTML=`<div class="answer">%T = ${fmt(t)}</div><div class="steps"><div>%T = 10^(2 − A) = 10^(2 − ${a}) = ${fmt(t)}</div></div>`}
+    else{if(!(T>0&&T<=100)){res.innerHTML='<p class="hint">%T must be above 0 and at most 100.</p>';return}const A=2-Math.log10(T);res.innerHTML=`<div class="answer">A = ${A.toFixed(4)}</div><div class="steps"><div>A = 2 − log(${T}) = ${A.toFixed(4)}</div></div>`}
+  };
+}
+function calib(el){
+  el.innerHTML=`<p class="formula">A = m × c + b</p><p class="hint">One standard per line: concentration, absorbance. Use at least 3 standards. Add an unknown absorbance to find its concentration.</p>
+  <div class="row full"><label for="c_d">Standards (concentration, absorbance)</label><textarea id="c_d" rows="6" placeholder="0, 0.002&#10;2, 0.151&#10;4, 0.298&#10;6, 0.449&#10;8, 0.601"></textarea></div>
+  <div class="row"><label for="c_a">Absorbance of the unknown (optional)</label><input id="c_a" inputmode="decimal" placeholder="?"><span></span></div>
+  <div class="row"><label for="c_u">Concentration unit</label><input id="c_u" value="mg/L"><span></span></div><div class="result" id="res" aria-live="polite"></div>`;
+  el.oninput=()=>{
+    const res=$('#res'),unit=$('#c_u').value||'',pts=$('#c_d').value.split('\n').map(l=>parseNums(l)).filter(a=>a.length>=2).map(a=>[a[0],a[1]]);
+    if(pts.length<3||pts.some(q=>isNaN(q[0])||isNaN(q[1]))){res.innerHTML='<p class="hint">Enter at least 3 valid standards.</p>';return}
+    const n=pts.length,mx=pts.reduce((a,q)=>a+q[0],0)/n,my=pts.reduce((a,q)=>a+q[1],0)/n;
+    const Sxx=pts.reduce((a,q)=>a+(q[0]-mx)**2,0),Sxy=pts.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0),Syy=pts.reduce((a,q)=>a+(q[1]-my)**2,0);
+    if(Sxx===0){res.innerHTML='<p class="hint">The concentrations must not all be equal.</p>';return}
+    const m=Sxy/Sxx,b=my-m*mx,r2=Sxy*Sxy/(Sxx*Syy),sr=Math.sqrt(Math.max(0,(Syy-m*Sxy)/(n-2))),xmin=Math.min(...pts.map(q=>q[0])),xmax=Math.max(...pts.map(q=>q[0]));
+    const Au=gv('c_a');let un='';
+    if(Au!==null&&!isNaN(Au)){const cx=(Au-b)/m;un=`<div>4. Unknown: c = (A − b) / m = (${fmt(Au)} − ${fmt(b)}) / ${fmt(m)} = <b>${fmt(cx)} ${unit}</b>${cx<xmin||cx>xmax?'. This is outside the range of your standards, so treat it with caution.':''}</div>`}
+    const pad=(xmax-xmin)*0.05||1,x0=Math.min(0,xmin),x1=xmax+pad,ys=pts.map(q=>q[1]),y1=Math.max(...ys,b+m*x1)*1.08;
+    res.innerHTML=`<div class="answer">A = ${fmt(m)} c ${b<0?'−':'+'} ${fmt(Math.abs(b))}</div>`+
+    plot({dots:pts,fit:[[x0,b+m*x0],[x1,b+m*x1]],xmin:x0,xmax:x1,ymin:Math.min(0,...ys),ymax:y1,xl:'Concentration ('+unit+')',yl:'Absorbance',label:'Calibration curve'})+
+    `<div class="grid2"><div><small>Slope (m)</small><b>${fmt(m)}</b></div><div><small>Intercept (b)</small><b>${fmt(b)}</b></div><div><small>R²</small><b>${r2.toFixed(4)}</b></div></div>
+    <div class="steps"><div>1. Least squares: m = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)² = ${fmt(m)}, b = ȳ − m·x̄ = ${fmt(b)}</div>
+    <div>2. Standard error of the regression: s_y = ${fmt(sr)}</div>
+    <div>3. Detection limit = 3.3 s_y / m = ${fmt(3.3*sr/m)} ${unit}; quantification limit = 10 s_y / m = ${fmt(10*sr/m)} ${unit}</div>${un}</div>`;
+  };
+  el.oninput();
+}
+const renderBeer=t=>tabsPage(t,t.desc+'.',{beer:['Beer–Lambert law',el=>mountCalc(el,BEER)],at:['Absorbance ↔ %T',absT],cal:['Calibration curve',calib]});
+
+// ===== Statistics =====
+const TT={1:[6.314,12.706,63.657],2:[2.920,4.303,9.925],3:[2.353,3.182,5.841],4:[2.132,2.776,4.604],5:[2.015,2.571,4.032],6:[1.943,2.447,3.707],7:[1.895,2.365,3.499],8:[1.860,2.306,3.355],9:[1.833,2.262,3.250],10:[1.812,2.228,3.169],11:[1.796,2.201,3.106],12:[1.782,2.179,3.055],13:[1.771,2.160,3.012],14:[1.761,2.145,2.977],15:[1.753,2.131,2.947],16:[1.746,2.120,2.921],17:[1.740,2.110,2.898],18:[1.734,2.101,2.878],19:[1.729,2.093,2.861],20:[1.725,2.086,2.845],25:[1.708,2.060,2.787],30:[1.697,2.042,2.750],40:[1.684,2.021,2.704],60:[1.671,2.000,2.660],120:[1.658,1.980,2.617],1000:[1.645,1.960,2.576]};
+const tcrit=(df,i)=>{let k=1;Object.keys(TT).map(Number).forEach(x=>{if(x<=df)k=x});return TT[k][i]};
+const QC=[[0.941,0.970,0.994],[0.765,0.829,0.926],[0.642,0.710,0.821],[0.560,0.625,0.740],[0.507,0.568,0.680],[0.468,0.526,0.634],[0.437,0.493,0.598],[0.412,0.466,0.568]];
+const dataBox=ph=>`<div class="row full"><label for="d_x">Measurements (separate with commas, spaces or new lines)</label><textarea id="d_x" rows="3" placeholder="${ph}"></textarea></div>
+  <div class="row"><label for="d_cl">Confidence level</label><select id="d_cl"><option value="0">90%</option><option value="1" selected>95%</option><option value="2">99%</option></select><span></span></div>`;
+function statsPanel(el){
+  el.innerHTML=`<p class="formula">x̄ ± t·s / √n</p><p class="hint">Mean, standard deviation and confidence interval. Add an accepted value to test for a significant difference.</p>`+dataBox('10.08, 10.11, 10.09, 10.10, 10.12')+
+  `<div class="row"><label for="d_mu">Accepted value (optional)</label><input id="d_mu" inputmode="decimal" placeholder="?"><span></span></div><div class="result" id="res" aria-live="polite"></div>`;
+  el.oninput=()=>{
+    const res=$('#res'),x=parseNums($('#d_x').value),cl=+$('#d_cl').value;
+    if(x.length<2||x.some(isNaN)){res.innerHTML='<p class="hint">Enter at least 2 valid numbers.</p>';return}
+    const n=x.length,mean=x.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(x.reduce((a,b)=>a+(b-mean)**2,0)/(n-1)),sem=sd/Math.sqrt(n),tc=tcrit(n-1,cl),ci=tc*sem,srt=[...x].sort((a,b)=>a-b);
+    const med=n%2?srt[(n-1)/2]:(srt[n/2-1]+srt[n/2])/2,pct=['90','95','99'][cl],mu=gv('d_mu');
+    let cmp='';
+    if(mu!==null&&!isNaN(mu)){const tcalc=Math.abs(mean-mu)/sem;cmp=`<div>5. t test against ${mu}: t = |x̄ − μ| / (s/√n) = ${fmt(tcalc)}, critical t (${pct}%, ${n-1} df) = ${tc}. ${tcalc>tc?'t is larger, so the difference is <b>significant</b>.':'t is smaller, so there is <b>no significant difference</b>.'}</div>`}
+    res.innerHTML=`<div class="answer">${fmt(mean)} ± ${fmt(ci)} (${pct}% CI)</div>
+    <div class="grid2"><div><small>n</small><b>${n}</b></div><div><small>Mean</small><b>${fmt(mean)}</b></div><div><small>Median</small><b>${fmt(med)}</b></div><div><small>Std. dev. (s)</small><b>${fmt(sd)}</b></div><div><small>RSD</small><b>${fmt(sd/Math.abs(mean)*100)} %</b></div><div><small>Range</small><b>${fmt(srt[n-1]-srt[0])}</b></div></div>
+    <div class="steps"><div>1. Mean: x̄ = Σx / n = ${fmt(mean)}</div><div>2. Sample standard deviation: s = √(Σ(x − x̄)² / (n − 1)) = ${fmt(sd)}</div>
+    <div>3. Standard error: s / √n = ${fmt(sem)}</div><div>4. t (${pct}%, ${n-1} df) = ${tc}, so the interval is ${fmt(mean)} ± ${tc} × ${fmt(sem)} = ${fmt(mean)} ± ${fmt(ci)}</div>${cmp}</div>`;
+  };
+  el.oninput();
+}
+function qTest(el){
+  el.innerHTML=`<p class="formula">Q = gap / range</p><p class="hint">Dixon's Q test for one suspect outlier. Works for 3 to 10 measurements.</p>`+dataBox('12.53, 12.56, 12.47, 12.67, 12.48')+`<div class="result" id="res" aria-live="polite"></div>`;
+  el.oninput=()=>{
+    const res=$('#res'),x=parseNums($('#d_x').value).sort((a,b)=>a-b),cl=+$('#d_cl').value;
+    if(x.some(isNaN)||x.length<3||x.length>10){res.innerHTML='<p class="hint">Enter 3 to 10 valid numbers.</p>';return}
+    const n=x.length,rg=x[n-1]-x[0];if(rg===0){res.innerHTML='<p class="hint">All values are equal, so there is no outlier.</p>';return}
+    const qLo=(x[1]-x[0])/rg,qHi=(x[n-1]-x[n-2])/rg,low=qLo>qHi,q=Math.max(qLo,qHi),sus=low?x[0]:x[n-1],qc=QC[n-3][cl],rej=q>qc,pct=['90','95','99'][cl];
+    res.innerHTML=`<div class="answer">${rej?'Reject':'Keep'} ${sus}</div><div class="steps"><div>1. Sorted data: ${x.join(', ')}</div>
+    <div>2. Suspect value: ${sus} (${low?'lowest':'highest'}), gap = ${fmt(low?x[1]-x[0]:x[n-1]-x[n-2])}, range = ${fmt(rg)}</div>
+    <div>3. Q = gap / range = ${q.toFixed(3)}</div><div>4. Q critical (${pct}%, n = ${n}) = ${qc}</div>
+    <div>5. ${rej?`Q is larger than Q critical, so ${sus} can be rejected as an outlier.`:`Q is smaller than Q critical, so ${sus} should be kept.`}</div></div>`;
+  };
+  el.oninput();
+}
+const renderStats=t=>tabsPage(t,t.desc+'.',{d:['Mean, SD and CI',statsPanel],q:['Q-test (outlier)',qTest]});
+const RENDERERS={solutions:renderSolutions,acidbase:renderAcidBase,buffers:renderBuffers,titration:renderTitration,beer:renderBeer,stats:renderStats};
+
+function renderComingSoon(t){
+  app.innerHTML = `
+  <h1 style="font-size:clamp(1.8rem,5vw,3rem)">${t.name}</h1>
+  <p class="lead">${t.desc}.</p>
+  <div class="soon"><h2>Calculator coming next</h2>
+  <p>This page is ready in the menu. We will build its calculator in the next step.</p>
+  <a class="btn" href="#home">Back to Home</a></div>`;
+}
+
+// ===== Router =====
+function route(){
+  const id = location.hash.slice(1) || 'home';
+  const t = TOOLS.find(x=>x.id===id);
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.id===id) || a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a=>{ if(a.dataset.id===id) a.setAttribute('aria-current','page'); });
+  t ? (RENDERERS[t.id]||renderComingSoon)(t) : renderHome();
+  $('#nav').classList.remove('open');
+  document.title = (t?t.name+' – ':'')+'AnalytiCalc';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
